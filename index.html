@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="せんだいメディアテークについて学ぶ教育的クイズサイト。留学生と日本人学生の国際共修プロジェクト">
+    <meta name="keywords" content="せんだいメディアテーク,クイズ,教育,留学生,日本語学習,建築">
+    <title>せんだいメディアテーククイズ | 国際共修プロジェクト</title>
+    
+    <!-- フォント読み込み -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome アイコン -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <!-- フォールバック用スタイル -->
+    <style>
+        /* フォントフォールバック */
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+        }
+        
+        /* CDN読み込み失敗時のアイコンフォールバック */
+        .fas::before {
+            content: '🔊' !important;
+        }
+        .fas.fa-volume-mute::before {
+            content: '🔇' !important;
+        }
+        .fas.fa-play::before {
+            content: '▶️' !important;
+        }
+        .fas.fa-arrow-right::before {
+            content: '→' !important;
+        }
+        .fas.fa-arrow-left::before {
+            content: '←' !important;
+        }
+        .fas.fa-check-circle::before {
+            content: '✅' !important;
+        }
+        .fas.fa-times-circle::before {
+            content: '❌' !important;
+        }
+        .fas.fa-book::before {
+            content: '📚' !important;
+        }
+        .fas.fa-redo::before {
+            content: '🔄' !important;
+        }
+        .fas.fa-trophy::before {
+            content: '🏆' !important;
+        }
+        .fas.fa-thumbs-up::before {
+            content: '👍' !important;
+        }
+        .fas.fa-lightbulb::before {
+            content: '💡' !important;
+        }
+    </style>
+    
+    <!-- 統合CSS -->
+    <style>
+        /* =====================================
+           せんだいメディアテーククイズサイト CSS
+           ===================================== */
+
+        /* 基本設定 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-white: #ffffff;
+            --bg-gray: #f9fafb;
+            --border-color: #e5e7eb;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.6;
+            background: var(--primary-gradient);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* フォールバック */
+            min-height: 100vh;
+            color: var(--text-primary);
+            color: #1f2937; /* フォールバック */
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 画面切り替え */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 音量コントロール */
+        .audio-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 10px 15px;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .mute-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .mute-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+            transform: scale(1.1);
+        }
+
+        .volume-slider {
+            width: 80px;
+            height: 4px;
+            border-radius: 2px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            cursor: pointer;
+        }
+
+        /* ホーム画面 */
+        .home-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .main-title {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+        }
+
+        .english {
+            display: block;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .home-main {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .intro-image {
+            width: 100%;
+            max-width: 600px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transform: perspective(1000px) rotateX(5deg);
+            transition: var(--transition);
+        }
+
+        .intro-image:hover {
+            transform: perspective(1000px) rotateX(0deg) scale(1.02);
+        }
+
+        .hero-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .intro-text {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .description, .motivation {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .start-button {
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .start-button:active {
+            transform: translateY(-1px);
+        }
+
+        .home-footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        /* クイズ画面 */
+        .quiz-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--secondary-gradient);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .question-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .score-display {
+            color: var(--success-color);
+            font-size: 1.1rem;
+        }
+
+        .quiz-main {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .question-image {
+            width: 100%;
+            margin-bottom: 2rem;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-image img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .question-image img:hover {
+            transform: scale(1.05);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .choices-container {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .choice-button {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .choice-button:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .choice-button:hover::before {
+            left: 100%;
+        }
+
+        .choice-button.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .choice-button.correct {
+            border-color: var(--success-color);
+            background: var(--success-color);
+            color: white;
+        }
+
+        .choice-button.incorrect {
+            border-color: var(--error-color);
+            background: var(--error-color);
+            color: white;
+        }
+
+        .choice-button.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .choice-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .feedback-container {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-result {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .feedback-result.correct {
+            color: var(--success-color);
+        }
+
+        .feedback-result.incorrect {
+            color: var(--error-color);
+        }
+
+        .explanation {
+            background: var(--bg-gray);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .next-button {
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0 auto;
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* 結果画面 */
+        .result-header, .review-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-header h2, .review-header h2 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .result-main {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .score-summary {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score-display-large {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+
+        .score-text {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .feedback-message {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .review-button, .restart-button {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 150px;
+            justify-content: center;
+        }
+
+        .restart-button {
+            background: var(--secondary-gradient);
+        }
+
+        .review-button:hover, .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        /* 復習画面 */
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .review-main {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .review-question {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--error-color);
+        }
+
+        .review-question-number {
+            color: var(--error-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .review-choices {
+            margin: 1.5rem 0;
+        }
+
+        .review-choice {
+            padding: 0.8rem 1rem;
+            margin: 0.5rem 0;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .review-choice.user-answer {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--error-color);
+        }
+
+        .review-choice.correct-answer {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .review-explanation {
+            background: var(--bg-gray);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            line-height: 1.7;
+            margin-top: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        /* エフェクト */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f39c12;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .shake {
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* レスポンシブデザイン */
+        @media (max-width: 768px) {
+            .screen {
+                padding: 15px;
+            }
+            
+            .audio-controls {
+                top: 10px;
+                right: 10px;
+                padding: 8px 12px;
+            }
+            
+            .volume-slider {
+                width: 60px;
+            }
+            
+            .home-header {
+                padding-top: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            .intro-text {
+                padding: 1.5rem;
+            }
+            
+            .start-button {
+                padding: 0.8rem 2rem;
+                font-size: 1.1rem;
+            }
+            
+            .quiz-header {
+                padding: 1rem 1.5rem;
+            }
+            
+            .question-container {
+                padding: 1.5rem;
+            }
+            
+            .question-image img {
+                height: 200px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .choice-button {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+            
+            .choice-letter {
+                width: 25px;
+                height: 25px;
+                line-height: 25px;
+                font-size: 0.8rem;
+                margin-right: 0.8rem;
+            }
+            
+            .result-header h2, .review-header h2 {
+                font-size: 2rem;
+            }
+            
+            .score-display-large {
+                font-size: 3rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .review-button, .restart-button {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            .choice-button {
+                padding: 0.8rem;
+            }
+            
+            .score-display-large {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* アクセシビリティ */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ルビの調整 */
+        ruby {
+            ruby-align: center;
+        }
+
+        rt {
+            font-size: 0.6em;
+            color: inherit;
+            opacity: 0.8;
+        }
+
+        /* フォーカススタイル */
+        button:focus, input:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 1px rgba(102, 126, 234, 0.3);
+        }
+
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
+        }
+
+        /* ハイコントラストモード対応 */
+        @media (prefers-contrast: high) {
+            :root {
+                --text-primary: #000000;
+                --text-secondary: #333333;
+                --border-color: #000000;
+            }
+            
+            .choice-button {
+                border-width: 3px;
+            }
+            
+            .choice-button:hover {
+                border-width: 4px;
+            }
+        }
+
+        /* 外部CSS依存を避けるためのフォールバック */
+        @supports not (backdrop-filter: blur(10px)) {
+            .audio-controls,
+            .quiz-header,
+            .question-container,
+            .intro-text,
+            .score-summary,
+            .feedback-message {
+                background: rgba(255, 255, 255, 0.95);
+            }
+        }
+
+        @supports not (display: grid) {
+            .choices-container {
+                display: block;
+            }
+            
+            .choice-button {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 音量コントロール -->
+    <div class="audio-controls">
+        <button id="muteButton" class="mute-btn" title="音量をミュート/ミュート解除">
+            <i class="fas fa-volume-up"></i>
+        </button>
+        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.1" value="0.7" title="音量調整">
+    </div>
+
+    <!-- ホーム画面 -->
+    <div id="homeScreen" class="screen active">
+        <header class="home-header">
+            <h1 class="main-title">
+                <ruby>せんだいメディアテーク<rt>sendai mediatheque</rt></ruby>の
+                <ruby>特徴<rt>とくちょう</rt></ruby>について<ruby>知<rt>し</rt></ruby>ろう！
+            </h1>
+            <p class="subtitle">
+                <ruby>15問<rt>15 questions</rt></ruby>のクイズで<ruby>楽<rt>たの</rt></ruby>しく<ruby>学習<rt>がくしゅう</rt></ruby>しましょう！<br>
+                <span class="english">Learn about Sendai Mediatheque through 15 fun quiz questions!</span>
+            </p>
+        </header>
+
+        <main class="home-main">
+            <div class="intro-image">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/14/Sendai_Mediatheque_2009.jpg" 
+                     alt="せんだいメディアテーク外観" class="hero-image"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div style="display:none; background: linear-gradient(45deg, #667eea, #764ba2); color: white; padding: 2rem; text-align: center; border-radius: 12px;">
+                    <h3>🏛️ せんだいメディアテーク</h3>
+                    <p>建築写真を読み込み中...</p>
+                </div>
+            </div>
+
+            <div class="intro-text">
+                <p class="description">
+                    <ruby>仙台市<rt>せんだいし</rt></ruby>にある<ruby>美<rt>うつく</rt></ruby>しい<ruby>建物<rt>たてもの</rt></ruby>、
+                    せんだいメディアテークについて学びませんか？<br>
+                    <span class="english">Would you like to learn about the beautiful Sendai Mediatheque?</span>
+                </p>
+                <p class="motivation">
+                    <ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>市民図書館<rt>しみんとしょかん</rt></ruby>フィールドワークの
+                    <ruby>準備<rt>じゅんび</rt></ruby>として、<ruby>建築<rt>けんちく</rt></ruby>の
+                    <ruby>魅力<rt>みりょく</rt></ruby>を<ruby>発見<rt>はっけん</rt></ruby>しましょう！<br>
+                    <span class="english">Prepare for next week's fieldwork and discover the architectural charm!</span>
+                </p>
+            </div>
+
+            <button id="startButton" class="start-button">
+                <i class="fas fa-play"></i>
+                START
+            </button>
+        </main>
+
+        <footer class="home-footer">
+            <p><ruby>国際共修<rt>こくさいきょうしゅう</rt></ruby>プロジェクト</p>
+            <p class="english">International Co-learning Project</p>
+        </footer>
+    </div>
+
+    <!-- クイズ画面 -->
+    <div id="quizScreen" class="screen">
+        <header class="quiz-header">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-info">
+                <span class="question-number" id="questionNumber">1</span>
+                <span class="total-questions">/ 15</span>
+                <span class="score-display">
+                    <ruby>得点<rt>とくてん</rt></ruby>: <span id="currentScore">0</span>
+                </span>
+            </div>
+        </header>
+
+        <main class="quiz-main">
+            <div class="question-container">
+                <div class="question-image" id="questionImage">
+                    <!-- 問題関連画像 -->
+                </div>
+                
+                <div class="question-text" id="questionText">
+                    <!-- 問題文 -->
+                </div>
+
+                <div class="choices-container" id="choicesContainer">
+                    <!-- 選択肢 -->
+                </div>
+
+                <div class="feedback-container" id="feedbackContainer" style="display: none;">
+                    <div class="feedback-result" id="feedbackResult">
+                        <!-- 正解・不正解表示 -->
+                    </div>
+                    <div class="explanation" id="explanation">
+                        <!-- 解説 -->
+                    </div>
+                    <button id="nextButton" class="next-button">
+                        <ruby>次<rt>つぎ</rt></ruby>へ | Next
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="resultScreen" class="screen">
+        <header class="result-header">
+            <h2><ruby>結果発表<rt>けっかはっぴょう</rt></ruby> | Results</h2>
+        </header>
+
+        <main class="result-main">
+            <div class="score-summary" id="scoreSummary">
+                <!-- スコア表示 -->
+            </div>
+
+            <div class="feedback-message" id="feedbackMessage">
+                <!-- フィードバックメッセージ -->
+            </div>
+
+            <div class="action-buttons">
+                <button id="reviewButton" class="review-button">
+                    <i class="fas fa-book"></i>
+                    <ruby>復習<rt>ふくしゅう</rt></ruby> | Review
+                </button>
+                <button id="restartButton" class="restart-button">
+                    <i class="fas fa-redo"></i>
+                    <ruby>再挑戦<rt>さいちょうせん</rt></ruby> | Try Again
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- 復習画面 -->
+    <div id="reviewScreen" class="screen">
+        <header class="review-header">
+            <h2><ruby>復習<rt>ふくしゅう</rt></ruby>モード | Review Mode</h2>
+            <button id="backToResultButton" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                <ruby>結果<rt>けっか</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>る
+            </button>
+        </header>
+
+        <main class="review-main" id="reviewMain">
+            <!-- 間違った問題の詳細解説 -->
+        </main>
+    </div>
+
+    <!-- 紙吹雪エフェクト用コンテナ -->
+    <div id="confettiContainer" class="confetti-container"></div>
+
+    <!-- 音声ファイル（Web Audio APIのフォールバック） -->
+    <audio id="correctSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1O6+diMFl2+z9N93IwUrgM/z2Ik2CBllvO3nn0wQDE" type="audio/wav">
+    </audio>
+    <audio id="incorrectSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1O6+diMFKI" type="audio/wav">
+    </audio>
+
+    <!-- JavaScript統合版 -->
+    <script>
+        // =====================================
+        // せんだいメディアテーク クイズデータ
+        // =====================================
+        
+        const quizData = [
+            {
+                id: 1,
+                image: "https://upload.wikimedia.org/wikipedia/commons/1/14/Sendai_Mediatheque_2009.jpg",
+                imageAlt: "せんだいメディアテーク外観",
+                question: {
+                    japanese: "せんだいメディアテークの<ruby>主<rt>おも</rt></ruby>な<ruby>機能<rt>きのう</rt></ruby>はどれですか？",
+                    english: "What are the main functions of Sendai Mediatheque?"
+                },
+                choices: [
+                    { japanese: "<ruby>図書館<rt>としょかん</rt></ruby>と<ruby>美術館<rt>びじゅつかん</rt></ruby>", english: "Library and Art Museum" },
+                    { japanese: "<ruby>映画館<rt>えいがかん</rt></ruby>とレストラン", english: "Cinema and Restaurant" },
+                    { japanese: "ギャラリーと<ruby>映像音響<rt>えいぞうおんきょう</rt></ruby>ライブラリー", english: "Gallery and Audio-Visual Library" },
+                    { japanese: "ホテルとショッピングセンター", english: "Hotel and Shopping Center" }
+                ],
+                correctAnswer: 2,
+                explanation: { japanese: "せんだいメディアテークは、<ruby>図書館<rt>としょかん</rt></ruby>、ギャラリー、<ruby>映像音響<rt>えいぞうおんきょう</rt></ruby>ライブラリーの<ruby>3<rt>みっ</rt></ruby>つの<ruby>主要機能<rt>しゅようきのう</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ<ruby>複合文化施設<rt>ふくごうぶんかしせつ</rt></ruby>です。", english: "Sendai Mediatheque is a complex cultural facility with three main functions: library, gallery, and audio-visual library." }
+            },
+            {
+                id: 2,
+                image: "https://miro.medium.com/v2/resize:fit:1400/1*iIyVgxw9cBAJj5dp0WAUVg.jpeg",
+                imageAlt: "せんだいメディアテーク内部空間",
+                question: { japanese: "「メディアテーク」という<ruby>言葉<rt>ことば</rt></ruby>は<ruby>何語<rt>なにご</rt></ruby>が<ruby>語源<rt>ごげん</rt></ruby>ですか？", english: "Which language is the origin of the word 'Mediatheque'?" },
+                choices: [
+                    { japanese: "イタリア語", english: "Italian" },
+                    { japanese: "英語", english: "English" },
+                    { japanese: "フランス語", english: "French" },
+                    { japanese: "スペイン語", english: "Spanish" }
+                ],
+                correctAnswer: 2,
+                explanation: { japanese: "「メディアテーク」はフランス語の「médiathèque」が<ruby>語源<rt>ごげん</rt></ruby>で、<ruby>様々<rt>さまざま</rt></ruby>なメディアを<ruby>収集<rt>しゅうしゅう</rt></ruby>・<ruby>提供<rt>ていきょう</rt></ruby>する<ruby>施設<rt>しせつ</rt></ruby>を<ruby>意味<rt>いみ</rt></ruby>します。", english: "Mediatheque comes from French 'médiathèque', meaning a facility that collects and provides various media." }
+            },
+            {
+                id: 3,
+                image: "https://www.artforum.com/wp-content/uploads/2013/08/article00_large-202.jpg",
+                imageAlt: "建築家伊東豊雄と設計作品",
+                question: { japanese: "せんだいメディアテークを<ruby>設計<rt>せっけい</rt></ruby>した<ruby>建築家<rt>けんちくか</rt></ruby>は<ruby>誰<rt>だれ</rt></ruby>ですか？", english: "Who is the architect who designed Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "<ruby>安藤忠雄<rt>あんどうただお</rt></ruby>", english: "Tadao Ando" },
+                    { japanese: "<ruby>伊東豊雄<rt>いとうとよお</rt></ruby>", english: "Toyo Ito" },
+                    { japanese: "<ruby>隈研吾<rt>くまけんご</rt></ruby>", english: "Kengo Kuma" },
+                    { japanese: "<ruby>丹下健三<rt>たんげけんぞう</rt></ruby>", english: "Kenzo Tange" }
+                ],
+                correctAnswer: 1,
+                explanation: { japanese: "<ruby>伊東豊雄<rt>いとうとよお</rt></ruby>氏が<ruby>設計<rt>せっけい</rt></ruby>しました。彼は2013年に<ruby>建築界<rt>けんちくかい</rt></ruby>のノーベル賞とも<ruby>言<rt>い</rt></ruby>われるプリツカー賞を<ruby>受賞<rt>じゅしょう</rt></ruby>しています。", english: "Designed by Toyo Ito. He won the Pritzker Prize in 2013, often called the Nobel Prize of architecture." }
+            },
+            {
+                id: 4,
+                image: "https://images.divisare.com//images/c_limit,f_auto,h_2000,q_auto,w_3000/v1468504604/pfxhdwhf8jx1dma6i6ra/toyo-ito-associates-rasmus-hjortshoj-coast-sendai-mediatheque.jpg",
+                imageAlt: "せんだいメディアテークのチューブ構造",
+                question: { japanese: "せんだいメディアテークの<ruby>特徴的<rt>とくちょうてき</rt></ruby>な<ruby>構造<rt>こうぞう</rt></ruby>は<ruby>何<rt>なに</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>ばれていますか？", english: "What is the characteristic structure of Sendai Mediatheque called?" },
+                choices: [
+                    { japanese: "チューブ構造", english: "Tube Structure" },
+                    { japanese: "ドーム構造", english: "Dome Structure" },
+                    { japanese: "アーチ構造", english: "Arch Structure" },
+                    { japanese: "スパイラル構造", english: "Spiral Structure" }
+                ],
+                correctAnswer: 0,
+                explanation: { japanese: "<ruby>13本<rt>13ほん</rt></ruby>の<ruby>太<rt>ふと</rt></ruby>いチューブ（<ruby>筒<rt>つつ</rt></ruby>）が<ruby>建物<rt>たてもの</rt></ruby>を<ruby>支<rt>ささ</rt></ruby>える<ruby>独特<rt>どくとく</rt></ruby>な<ruby>構造<rt>こうぞう</rt></ruby>です。これにより<ruby>柱<rt>はしら</rt></ruby>のない<ruby>自由<rt>じゆう</rt></ruby>な<ruby>空間<rt>くうかん</rt></ruby>を<ruby>実現<rt>じつげん</rt></ruby>しています。", english: "13 thick tubes support the building in a unique structure, creating free, column-less spaces." }
+            },
+            {
+                id: 5,
+                image: "https://miro.medium.com/1*fQ1LfsverJf77FUrJeaeEg.jpeg",
+                imageAlt: "ダブルスキン構造の透明な外壁",
+                question: { japanese: "せんだいメディアテークの<ruby>外壁<rt>がいへき</rt></ruby>に<ruby>使<rt>つか</rt></ruby>われている<ruby>構造<rt>こうぞう</rt></ruby>は？", english: "What structure is used for the exterior walls of Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "シングルスキン", english: "Single Skin" },
+                    { japanese: "ダブルスキン", english: "Double Skin" },
+                    { japanese: "トリプルスキン", english: "Triple Skin" },
+                    { japanese: "コンクリート<ruby>壁<rt>かべ</rt></ruby>", english: "Concrete Wall" }
+                ],
+                correctAnswer: 1,
+                explanation: { japanese: "<ruby>2枚<rt>2まい</rt></ruby>のガラスで<ruby>構成<rt>こうせい</rt></ruby>されたダブルスキン<ruby>構造<rt>こうぞう</rt></ruby>により、<ruby>省<rt>しょう</rt></ruby>エネルギーと<ruby>快適性<rt>かいてきせい</rt></ruby>を<ruby>両立<rt>りょうりつ</rt></ruby>しています。", english: "The double skin structure with two glass layers achieves both energy efficiency and comfort." }
+            },
+            {
+                id: 6,
+                image: "https://api.architectuul.org/media/5146e6bf-7d94-400f-a353-52476d7b5f76/1200x630.jpg",
+                imageAlt: "せんだいメディアテーク中間階免震装置",
+                question: { japanese: "せんだいメディアテークの<ruby>地震対策装置<rt>じしんたいさくそうち</rt></ruby>はどこに<ruby>設置<rt>せっち</rt></ruby>されていますか？", english: "Where is the seismic isolation device installed in Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "<ruby>屋上<rt>おくじょう</rt></ruby>", english: "Rooftop" },
+                    { japanese: "<ruby>地下<rt>ちか</rt></ruby>", english: "Underground" },
+                    { japanese: "<ruby>中間階<rt>ちゅうかんかい</rt></ruby>（<ruby>4階<rt>4かい</rt></ruby>と<ruby>5階<rt>5かい</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>）", english: "Intermediate floor (between 4th and 5th floors)" },
+                    { japanese: "<ruby>1階<rt>1かい</rt></ruby>", english: "First floor" }
+                ],
+                correctAnswer: 2,
+                explanation: { japanese: "<ruby>4階<rt>4かい</rt></ruby>と<ruby>5階<rt>5かい</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>に<ruby>免震装置<rt>めんしんそうち</rt></ruby>が<ruby>設置<rt>せっち</rt></ruby>されています。これは<ruby>世界初<rt>せかいはつ</rt></ruby>の<ruby>中間階免震<rt>ちゅうかんかいめんしん</rt></ruby>システムです。", english: "Seismic isolation devices are installed between the 4th and 5th floors. This is the world's first intermediate-floor seismic isolation system." }
+            },
+            {
+                id: 7,
+                image: "https://static.dezeen.com/uploads/2016/03/sendai-mediatheque_toyo-ito_japanese-constellation_moma-exhibition_dezeen_1568_5.jpg",
+                imageAlt: "海藻をモチーフにした有機的建築構造",
+                question: { japanese: "せんだいメディアテークのチューブのデザインは<ruby>何<rt>なに</rt></ruby>をモチーフにしていますか？", english: "What is the motif for the tube design of Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "<ruby>木<rt>き</rt></ruby>の<ruby>枝<rt>えだ</rt></ruby>", english: "Tree branches" },
+                    { japanese: "<ruby>海藻<rt>かいそう</rt></ruby>", english: "Seaweed" },
+                    { japanese: "<ruby>竹<rt>たけ</rt></ruby>", english: "Bamboo" },
+                    { japanese: "<ruby>稲妻<rt>いなずま</rt></ruby>", english: "Lightning" }
+                ],
+                correctAnswer: 1,
+                explanation: { japanese: "<ruby>海藻<rt>かいそう</rt></ruby>が<ruby>水中<rt>すいちゅう</rt></ruby>で<ruby>揺<rt>ゆ</rt></ruby>れる<ruby>様子<rt>ようす</rt></ruby>からインスピレーションを<ruby>得<rt>え</rt></ruby>た<ruby>有機的<rt>ゆうきてき</rt></ruby>な<ruby>形状<rt>けいじょう</rt></ruby>です。<ruby>自然<rt>しぜん</rt></ruby>の<ruby>美<rt>うつく</rt></ruby>しさを<ruby>建築<rt>けんちく</rt></ruby>に<ruby>表現<rt>ひょうげん</rt></ruby>しています。", english: "The organic shape is inspired by seaweed swaying in water, expressing the beauty of nature in architecture." }
+            },
+            {
+                id: 8,
+                image: "https://image-apac.archify.com/blog/cdxu4srm-1743667047.jpg",
+                imageAlt: "せんだいメディアテーク図書館内部",
+                question: { japanese: "<ruby>仙台市民図書館<rt>せんだいしみんとしょかん</rt></ruby>は<ruby>何階<rt>なんがい</rt></ruby>にありますか？", english: "On which floors is the Sendai Public Library located?" },
+                choices: [
+                    { japanese: "<ruby>2階<rt>2かい</rt></ruby>のみ（<ruby>児童書<rt>じどうしょ</rt></ruby>エリア）", english: "2nd floor only (children's books area)" },
+                    { japanese: "<ruby>2階<rt>2かい</rt></ruby>・<ruby>3階<rt>3かい</rt></ruby>", english: "2nd and 3rd floors" },
+                    { japanese: "<ruby>2階<rt>2かい</rt></ruby>・<ruby>3階<rt>3かい</rt></ruby>・<ruby>4階<rt>4かい</rt></ruby>", english: "2nd, 3rd and 4th floors" },
+                    { japanese: "<ruby>1階<rt>1かい</rt></ruby>・<ruby>2階<rt>2かい</rt></ruby>・<ruby>3階<rt>3かい</rt></ruby>", english: "1st, 2nd and 3rd floors" }
+                ],
+                correctAnswer: 2,
+                explanation: { japanese: "<ruby>仙台市民図書館<rt>せんだいしみんとしょかん</rt></ruby>は<ruby>2階<rt>2かい</rt></ruby>・<ruby>3階<rt>3かい</rt></ruby>・<ruby>4階<rt>4かい</rt></ruby>にわたって<ruby>展開<rt>てんかい</rt></ruby>されています。<ruby>2階<rt>2かい</rt></ruby>には<ruby>児童書<rt>じどうしょ</rt></ruby>エリア、<ruby>3階<rt>3かい</rt></ruby>・<ruby>4階<rt>4かい</rt></ruby>には<ruby>一般書<rt>いっぱんしょ</rt></ruby>や<ruby>参考図書<rt>さんこうとしょ</rt></ruby>があります。", english: "Sendai Public Library spans across the 2nd, 3rd, and 4th floors. The 2nd floor has the children's book area, while the 3rd and 4th floors house general books and reference materials." }
+            },
+            {
+                id: 9,
+                image: "https://www.shift.jp.org/ja/archives/2007/10/06/2.jpg",
+                imageAlt: "定禅寺通りとせんだいメディアテーク",
+                question: { japanese: "せんだいメディアテークは<ruby>定禅寺通<rt>じょうぜんじどお</rt></ruby>りとどのように<ruby>関係<rt>かんけい</rt></ruby>していますか？", english: "How does Sendai Mediatheque relate to Jozenji-dori Avenue?" },
+                choices: [
+                    { japanese: "<ruby>通<rt>とお</rt></ruby>りから<ruby>離<rt>はな</rt></ruby>れた<ruby>場所<rt>ばしょ</rt></ruby>にある", english: "Located away from the avenue" },
+                    { japanese: "<ruby>通<rt>とお</rt></ruby>りと<ruby>一体化<rt>いったいか</rt></ruby>した<ruby>設計<rt>せっけい</rt></ruby>", english: "Designed to integrate with the avenue" },
+                    { japanese: "<ruby>通<rt>とお</rt></ruby>りを<ruby>遮断<rt>しゃだん</rt></ruby>している", english: "Blocks the avenue" },
+                    { japanese: "<ruby>通<rt>とお</rt></ruby>りの<ruby>地下<rt>ちか</rt></ruby>にある", english: "Located underground beneath the avenue" }
+                ],
+                correctAnswer: 1,
+                explanation: { japanese: "<ruby>定禅寺通<rt>じょうぜんじどお</rt></ruby>りの<ruby>緑<rt>みどり</rt></ruby>と<ruby>一体化<rt>いったいか</rt></ruby>するよう<ruby>設計<rt>せっけい</rt></ruby>され、<ruby>透明<rt>とうめい</rt></ruby>なガラスの<ruby>外壁<rt>がいへき</rt></ruby>により<ruby>街<rt>まち</rt></ruby>と<ruby>建物<rt>たてもの</rt></ruby>の<ruby>境界<rt>きょうかい</rt></ruby>を<ruby>曖昧<rt>あいまい</rt></ruby>にしています。", english: "Designed to integrate with the greenery of Jozenji-dori, the transparent glass exterior blurs the boundary between the city and building." }
+            },
+            {
+                id: 10,
+                image: "https://miro.medium.com/1*i8a2TgcG0wlPWL8qw0vSyw.jpeg",
+                imageAlt: "せんだいメディアテーク構造材の詳細",
+                question: { japanese: "せんだいメディアテークの<ruby>構造材<rt>こうぞうざい</rt></ruby>には<ruby>何<rt>なに</rt></ruby>が<ruby>記述<rt>きじゅつ</rt></ruby>されていますか？", english: "What is inscribed on the structural materials of Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "<ruby>建築基準法<rt>けんちくきじゅんほう</rt></ruby>", english: "Building Standards Law" },
+                    { japanese: "<ruby>設計図<rt>せっけいず</rt></ruby>", english: "Design drawings" },
+                    { japanese: "<ruby>名言<rt>めいげん</rt></ruby>や<ruby>詩<rt>し</rt></ruby>", english: "Famous quotes and poems" },
+                    { japanese: "<ruby>建設年月日<rt>けんせつねんがっぴ</rt></ruby>", english: "Construction date" }
+                ],
+                correctAnswer: 2,
+                explanation: { japanese: "<ruby>構造材<rt>こうぞうざい</rt></ruby>に<ruby>様々<rt>さまざま</rt></ruby>な<ruby>名言<rt>めいげん</rt></ruby>や<ruby>詩<rt>し</rt></ruby>、メッセージが<ruby>刻<rt>きざ</rt></ruby>まれており、<ruby>建物<rt>たてもの</rt></ruby>そのものが<ruby>文学的<rt>ぶんがくてき</rt></ruby>な<ruby>作品<rt>さくひん</rt></ruby>となっています。", english: "Various famous quotes, poems, and messages are inscribed on the structural materials, making the building itself a literary work." }
+            },
+            {
+                id: 11,
+                image: "https://loople-sendai.jp/img/sightseeing/smt/main2_sp.jpg",
+                imageAlt: "せんだいメディアテーク震災アーカイブ",
+                question: { japanese: "<ruby>東日本大震災<rt>ひがしにほんだいしんさい</rt></ruby><ruby>後<rt>ご</rt></ruby>、せんだいメディアテークが<ruby>新<rt>あら</rt></ruby>たに<ruby>始<rt>はじ</rt></ruby>めた<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>活動<rt>かつどう</rt></ruby>は？", english: "What important new activity did Sendai Mediatheque begin after the Great East Japan Earthquake?" },
+                choices: [
+                    { japanese: "<ruby>震災<rt>しんさい</rt></ruby>アーカイブ<ruby>活動<rt>かつどう</rt></ruby>", english: "Disaster archive activities" },
+                    { japanese: "<ruby>避難所<rt>ひなんじょ</rt></ruby><ruby>運営<rt>うんえい</rt></ruby>", english: "Evacuation shelter management" },
+                    { japanese: "<ruby>復興<rt>ふっこう</rt></ruby>コンサート", english: "Recovery concerts" },
+                    { japanese: "<ruby>義援金<rt>ぎえんきん</rt></ruby><ruby>募集<rt>ぼしゅう</rt></ruby>", english: "Charity fundraising" }
+                ],
+                correctAnswer: 0,
+                explanation: { japanese: "「3がつ11にちメディアテーク」という<ruby>震災<rt>しんさい</rt></ruby>アーカイブプロジェクトを<ruby>開始<rt>かいし</rt></ruby>し、<ruby>震災<rt>しんさい</rt></ruby>の<ruby>記憶<rt>きおく</rt></ruby>と<ruby>記録<rt>きろく</rt></ruby>を<ruby>後世<rt>こうせい</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>える<ruby>活動<rt>かつどう</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>っています。", english: "Started the '3.11 Mediatheque' disaster archive project to preserve and transmit memories and records of the earthquake for future generations." }
+            },
+            {
+                id: 12,
+                image: "https://images.divisare.com//images/c_limit,f_auto,h_2000,q_auto,w_3000/v1468504610/zdhpsj0ouczufdssyuvw/toyo-ito-associates-rasmus-hjortshoj-coast-sendai-mediatheque.jpg",
+                imageAlt: "せんだいメディアテークギャラリーの松材床",
+                question: { japanese: "せんだいメディアテークのギャラリーの<ruby>床材<rt>ゆかざい</rt></ruby>に<ruby>使<rt>つか</rt></ruby>われているのは？", english: "What material is used for the gallery floors of Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "<ruby>大理石<rt>だいりせき</rt></ruby>", english: "Marble" },
+                    { japanese: "<ruby>松材<rt>まつざい</rt></ruby>", english: "Pine wood" },
+                    { japanese: "コンクリート", english: "Concrete" },
+                    { japanese: "タイル", english: "Tiles" }
+                ],
+                correctAnswer: 1,
+                explanation: { japanese: "<ruby>宮城県産<rt>みやぎけんさん</rt></ruby>の<ruby>松材<rt>まつざい</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>しており、<ruby>温<rt>あたた</rt></ruby>かみのある<ruby>空間<rt>くうかん</rt></ruby>を<ruby>演出<rt>えんしゅつ</rt></ruby>しています。<ruby>地域<rt>ちいき</rt></ruby>の<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>したサスティナブルな<ruby>設計<rt>せっけい</rt></ruby>です。", english: "Uses pine wood from Miyagi Prefecture, creating a warm atmosphere. This sustainable design utilizes local materials." }
+            },
+            {
+                id: 13,
+                image: "https://www.shift.jp.org/ja/archives/2007/10/06/3.jpg",
+                imageAlt: "せんだいメディアテークのハニカム構造",
+                question: { japanese: "せんだいメディアテークの<ruby>一部<rt>いちぶ</rt></ruby>に<ruby>使<rt>つか</rt></ruby>われている「ハニカム<ruby>構造<rt>こうぞう</rt></ruby>」とは？", english: "What is the 'honeycomb structure' used in parts of Sendai Mediatheque?" },
+                choices: [
+                    { japanese: "<ruby>蜂<rt>はち</rt></ruby>の<ruby>巣<rt>す</rt></ruby>のような<ruby>六角形<rt>ろっかくけい</rt></ruby><ruby>構造<rt>こうぞう</rt></ruby>", english: "Hexagonal structure like a bee's nest" },
+                    { japanese: "<ruby>蜂蜜<rt>はちみつ</rt></ruby><ruby>色<rt>いろ</rt></ruby>の<ruby>外壁<rt>がいへき</rt></ruby>", english: "Honey-colored exterior walls" },
+                    { japanese: "<ruby>甘<rt>あま</rt></ruby>い<ruby>香<rt>かお</rt></ruby>りがする<ruby>材料<rt>ざいりょう</rt></ruby>", english: "Sweet-scented materials" },
+                    { japanese: "<ruby>蜂<rt>はち</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>をした<ruby>装飾<rt>そうしょく</rt></ruby>", english: "Bee-shaped decorations" }
+                ],
+                correctAnswer: 0,
+                explanation: { japanese: "<ruby>蜂<rt>はち</rt></ruby>の<ruby>巣<rt>す</rt></ruby>のような<ruby>六角形<rt>ろっかくけい</rt></ruby>の<ruby>構造<rt>こうぞう</rt></ruby>で、<ruby>軽量<rt>けいりょう</rt></ruby>でありながら<ruby>高強度<rt>こうきょうど</rt></ruby>を<ruby>実現<rt>じつげん</rt></ruby>する<ruby>効率的<rt>こうりつてき</rt></ruby>な<ruby>構造<rt>こうぞう</rt></ruby>システムです。", english: "A hexagonal structure like a bee's nest, an efficient structural system that achieves high strength while being lightweight." }
+            },
+            {
+                id: 14,
+                image: "https://www.domusweb.it/content/dam/domusweb/it/from-the-archive/gallery/2023/01/09/il-vortice-dellinformazione/domus-archivio12.png.foto.rmedium.png",
+                imageAlt: "せんだいメディアテーク受賞記念",
+                question: { japanese: "せんだいメディアテークは<ruby>何年<rt>なんねん</rt></ruby>にグッドデザイン賞を<ruby>受賞<rt>じゅしょう</rt></ruby>しましたか？", english: "In what year did Sendai Mediatheque win the Good Design Award?" },
+                choices: [
+                    { japanese: "1999年", english: "" },
+                    { japanese: "2000年", english: "" },
+                    { japanese: "2001年", english: "" },
+                    { japanese: "2002年", english: "" }
+                ],
+                correctAnswer: 2,
+                explanation: { japanese: "2001年にグッドデザイン賞<ruby>大賞<rt>たいしょう</rt></ruby>を<ruby>受賞<rt>じゅしょう</rt></ruby>しました。<ruby>革新的<rt>かくしんてき</rt></ruby>な<ruby>建築<rt>けんちく</rt></ruby>デザインが<ruby>高<rt>たか</rt></ruby>く<ruby>評価<rt>ひょうか</rt></ruby>されています。", english: "Won the Good Design Award Grand Prize in 2001. Its innovative architectural design was highly acclaimed." }
+            },
+            {
+                id: 15,
+                image: "https://globalspaces.eu/wp-content/uploads/2024/06/TI_GS10.jpg",
+                imageAlt: "せんだいメディアテーク映像音響ライブラリー",
+                question: { japanese: "<ruby>映像<rt>えいぞう</rt></ruby>・<ruby>音響<rt>おんきょう</rt></ruby>ライブラリーは<ruby>何階<rt>なんがい</rt></ruby>にありますか？", english: "On which floor is the Audio-Visual Library located?" },
+                choices: [
+                    { japanese: "<ruby>1階<rt>1かい</rt></ruby>", english: "1st floor" },
+                    { japanese: "<ruby>2階<rt>2かい</rt></ruby>", english: "2nd floor" },
+                    { japanese: "<ruby>3階<rt>3かい</rt></ruby>", english: "3rd floor" },
+                    { japanese: "<ruby>7階<rt>7かい</rt></ruby>", english: "7th floor" }
+                ],
+                correctAnswer: 1,
+                explanation: { japanese: "<ruby>映像<rt>えいぞう</rt></ruby>・<ruby>音響<rt>おんきょう</rt></ruby>ライブラリーは<ruby>2階<rt>2かい</rt></ruby>にあり、<ruby>豊富<rt>ほうふ</rt></ruby>な<ruby>映像<rt>えいぞう</rt></ruby><ruby>資料<rt>しりょう</rt></ruby>や<ruby>音楽<rt>おんがく</rt></ruby><ruby>資料<rt>しりょう</rt></ruby>を<ruby>提供<rt>ていきょう</rt></ruby>しています。<ruby>最新<rt>さいしん</rt></ruby>のAV<ruby>機器<rt>きき</rt></ruby>で<ruby>視聴<rt>しちょう</rt></ruby>できます。", english: "The Audio-Visual Library is on the 2nd floor, offering abundant video and music materials that can be viewed with the latest AV equipment." }
+            }
+        ];
+
+        // =====================================
+        // 完全版クイズアプリ
+        // =====================================
+        
+        // 視覚効果管理
+        class EffectsManager {
+            constructor() {
+                this.confettiContainer = document.getElementById('confettiContainer');
+                this.confettiColors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff'];
+            }
+            
+            playCorrectEffect() {
+                this.createConfetti();
+                this.addPulseEffect();
+            }
+            
+            playIncorrectEffect() {
+                this.addShakeEffect();
+            }
+            
+            createConfetti() {
+                if (!this.confettiContainer) return;
+                
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => this.createSingleConfetti(), Math.random() * 300);
+                }
+            }
+            
+            createSingleConfetti() {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: absolute;
+                    width: 8px;
+                    height: 8px;
+                    background: ${this.confettiColors[Math.floor(Math.random() * this.confettiColors.length)]};
+                    left: ${Math.random() * window.innerWidth}px;
+                    top: -10px;
+                    animation: confetti-fall 3s linear forwards;
+                `;
+                
+                this.confettiContainer.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+            
+            addPulseEffect() {
+                const container = document.querySelector('.question-container');
+                if (container) {
+                    container.style.animation = 'pulse 0.5s ease-in-out';
+                    setTimeout(() => container.style.animation = '', 500);
+                }
+            }
+            
+            addShakeEffect() {
+                const container = document.querySelector('.question-container');
+                if (container) {
+                    container.style.animation = 'shake 0.6s ease-in-out';
+                    setTimeout(() => container.style.animation = '', 600);
+                }
+            }
+        }
+
+        class QuizApp {
+            constructor() {
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                this.isAnswered = false;
+                this.startTime = null;
+                this.endTime = null;
+                
+                this.effects = new EffectsManager();
+                this.initializeApp();
+            }
+            
+            initializeApp() {
+                console.log('Quiz app initializing...');
+                
+                // DOM要素取得
+                this.homeScreen = document.getElementById('homeScreen');
+                this.quizScreen = document.getElementById('quizScreen');
+                this.startButton = document.getElementById('startButton');
+                
+                // イベントリスナー設定
+                if (this.startButton) {
+                    this.startButton.addEventListener('click', () => this.startQuiz());
+                }
+                
+                console.log('Quiz app initialized successfully');
+            }
+            
+            startQuiz() {
+                console.log('Starting quiz...');
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                this.startTime = new Date();
+                
+                this.showScreen('quiz');
+                this.showQuestion();
+            }
+            
+            showScreen(screenName) {
+                // すべての画面を非表示
+                const screens = document.querySelectorAll('.screen');
+                screens.forEach(screen => screen.classList.remove('active'));
+                
+                // 指定された画面を表示
+                const targetScreen = document.getElementById(screenName + 'Screen');
+                if (targetScreen) {
+                    targetScreen.classList.add('active');
+                }
+            }
+            
+            showQuestion() {
+                if (this.currentQuestionIndex >= quizData.length) {
+                    this.showResults();
+                    return;
+                }
+                
+                const question = quizData[this.currentQuestionIndex];
+                this.isAnswered = false;
+                
+                // 進捗更新
+                const progressFill = document.getElementById('progressFill');
+                if (progressFill) {
+                    const progress = ((this.currentQuestionIndex + 1) / quizData.length) * 100;
+                    progressFill.style.width = progress + '%';
+                }
+                
+                // 問題番号更新
+                const questionNumber = document.getElementById('questionNumber');
+                if (questionNumber) {
+                    questionNumber.textContent = this.currentQuestionIndex + 1;
+                }
+                
+                // スコア更新
+                const currentScore = document.getElementById('currentScore');
+                if (currentScore) {
+                    currentScore.textContent = this.score;
+                }
+                
+                // 問題画像
+                const questionImage = document.getElementById('questionImage');
+                if (questionImage && question.image) {
+                    questionImage.innerHTML = `
+                        <img src="${question.image}" alt="${question.imageAlt}" style="
+                            width: 100%;
+                            height: 300px;
+                            object-fit: cover;
+                            border-radius: 12px;
+                            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                        ">
+                    `;
+                }
+                
+                // 問題文
+                const questionText = document.getElementById('questionText');
+                if (questionText) {
+                    questionText.innerHTML = `
+                        <div style="margin-bottom: 1rem;">
+                            ${question.question.japanese}
+                        </div>
+                        <div class="english" style="font-size: 0.95em; opacity: 0.8;">
+                            ${question.question.english}
+                        </div>
+                    `;
+                }
+                
+                // 選択肢
+                this.renderChoices(question);
+                
+                // フィードバックコンテナを隠す
+                const feedbackContainer = document.getElementById('feedbackContainer');
+                if (feedbackContainer) {
+                    feedbackContainer.style.display = 'none';
+                }
+            }
+            
+            renderChoices(question) {
+                const choicesContainer = document.getElementById('choicesContainer');
+                if (!choicesContainer) return;
+                
+                choicesContainer.innerHTML = '';
+                
+                question.choices.forEach((choice, index) => {
+                    const choiceButton = document.createElement('button');
+                    choiceButton.className = 'choice-button';
+                    choiceButton.innerHTML = `
+                        <span class="choice-letter">${String.fromCharCode(65 + index)}</span>
+                        <div>
+                            <div style="margin-bottom: 0.5rem;">${choice.japanese}</div>
+                            <div class="english" style="font-size: 0.9em; opacity: 0.7;">${choice.english}</div>
+                        </div>
+                    `;
+                    
+                    choiceButton.addEventListener('click', () => this.selectAnswer(index));
+                    choicesContainer.appendChild(choiceButton);
+                });
+            }
+            
+            selectAnswer(selectedIndex) {
+                if (this.isAnswered) return;
+                
+                const question = quizData[this.currentQuestionIndex];
+                const isCorrect = selectedIndex === question.correctAnswer;
+                
+                this.isAnswered = true;
+                
+                // ユーザー回答を記録
+                this.userAnswers.push({
+                    questionIndex: this.currentQuestionIndex,
+                    selectedAnswer: selectedIndex,
+                    correctAnswer: question.correctAnswer,
+                    isCorrect: isCorrect,
+                    question: question
+                });
+                
+                // スコア更新
+                if (isCorrect) {
+                    this.score += 10;
+                }
+                
+                // 選択肢の状態更新
+                this.updateChoicesDisplay(selectedIndex, question.correctAnswer);
+                
+                // 視覚効果
+                if (isCorrect) {
+                    this.effects.playCorrectEffect();
+                } else {
+                    this.effects.playIncorrectEffect();
+                }
+                
+                // フィードバック表示
+                this.showFeedback(isCorrect, question.explanation);
+            }
+            
+            updateChoicesDisplay(selectedIndex, correctIndex) {
+                const choices = document.querySelectorAll('.choice-button');
+                
+                choices.forEach((choice, index) => {
+                    choice.style.pointerEvents = 'none';
+                    
+                    if (index === selectedIndex) {
+                        choice.style.transform = 'translateY(-2px)';
+                    }
+                    
+                    if (index === correctIndex) {
+                        choice.style.borderColor = '#10b981';
+                        choice.style.backgroundColor = '#10b981';
+                        choice.style.color = 'white';
+                    } else if (index === selectedIndex && index !== correctIndex) {
+                        choice.style.borderColor = '#ef4444';
+                        choice.style.backgroundColor = '#ef4444';
+                        choice.style.color = 'white';
+                    }
+                });
+            }
+            
+            showFeedback(isCorrect, explanation) {
+                const feedbackContainer = document.getElementById('feedbackContainer');
+                const feedbackResult = document.getElementById('feedbackResult');
+                const explanationEl = document.getElementById('explanation');
+                
+                if (feedbackResult) {
+                    feedbackResult.className = `feedback-result ${isCorrect ? 'correct' : 'incorrect'}`;
+                    feedbackResult.innerHTML = isCorrect ? 
+                        '✅ <ruby>正解<rt>せいかい</rt></ruby>！ | Correct!' :
+                        '❌ <ruby>不正解<rt>ふせいかい</rt></ruby> | Incorrect';
+                }
+                
+                if (explanationEl) {
+                    explanationEl.innerHTML = `
+                        <div style="margin-bottom: 1rem;">
+                            <strong><ruby>解説<rt>かいせつ</rt></ruby> | Explanation:</strong>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            ${explanation.japanese}
+                        </div>
+                        <div class="english" style="font-size: 0.95em; opacity: 0.8;">
+                            ${explanation.english}
+                        </div>
+                    `;
+                }
+                
+                if (feedbackContainer) {
+                    feedbackContainer.style.display = 'block';
+                }
+                
+                // 次へボタン
+                const nextButton = document.getElementById('nextButton');
+                if (nextButton) {
+                    nextButton.onclick = () => this.nextQuestion();
+                }
+            }
+            
+            nextQuestion() {
+                this.currentQuestionIndex++;
+                
+                if (this.currentQuestionIndex >= quizData.length) {
+                    this.showResults();
+                } else {
+                    this.showQuestion();
+                }
+            }
+            
+            showResults() {
+                this.endTime = new Date();
+                this.showScreen('result');
+                
+                const totalQuestions = quizData.length;
+                const correctCount = this.userAnswers.filter(answer => answer.isCorrect).length;
+                const percentage = Math.round((correctCount / totalQuestions) * 100);
+                const timeTaken = this.endTime && this.startTime ? Math.round((this.endTime - this.startTime) / 1000) : 0;
+                
+                // スコア要約
+                const scoreSummary = document.getElementById('scoreSummary');
+                if (scoreSummary) {
+                    scoreSummary.innerHTML = `
+                        <div class="score-display-large">${this.score}</div>
+                        <div class="score-text">
+                            <ruby>正解<rt>せいかい</rt></ruby>: ${correctCount}/${totalQuestions} (${percentage}%)<br>
+                            <span class="english">Correct: ${correctCount}/${totalQuestions} (${percentage}%)</span>
+                        </div>
+                        <div style="margin-top: 1rem; color: #6b7280; font-size: 0.9rem;">
+                            <ruby>所要時間<rt>しょようじかん</rt></ruby>: ${timeTaken}<ruby>秒<rt>びょう</rt></ruby> | Time: ${timeTaken}s
+                        </div>
+                    `;
+                }
+                
+                // フィードバックメッセージ
+                const feedbackMessage = document.getElementById('feedbackMessage');
+                if (feedbackMessage) {
+                    let message = this.getFeedbackMessage(percentage);
+                    feedbackMessage.innerHTML = message;
+                }
+                
+                // ボタン設定
+                const restartButton = document.getElementById('restartButton');
+                if (restartButton) {
+                    restartButton.onclick = () => this.startQuiz();
+                }
+                
+                const reviewButton = document.getElementById('reviewButton');
+                if (reviewButton) {
+                    reviewButton.onclick = () => this.showReview();
+                }
+            }
+            
+            getFeedbackMessage(percentage) {
+                if (percentage >= 90) {
+                    return `
+                        <div style="color: #059669; font-weight: 600; margin-bottom: 1rem;">
+                            🏆 <ruby>素晴<rt>すば</rt></ruby>らしい！ | Excellent!
+                        </div>
+                        <p>せんだいメディアテークについて<ruby>深<rt>ふか</rt></ruby>く<ruby>理解<rt>りかい</rt></ruby>していますね！<ruby>来週<rt>らいしゅう</rt></ruby>のフィールドワークが<ruby>楽<rt>たの</rt></ruby>しみです。</p>
+                        <p class="english">You have a deep understanding of Sendai Mediatheque! The fieldwork next week will be exciting.</p>
+                    `;
+                } else if (percentage >= 70) {
+                    return `
+                        <div style="color: #0ea5e9; font-weight: 600; margin-bottom: 1rem;">
+                            👍 <ruby>良<rt>よ</rt></ruby>くできました！ | Well done!
+                        </div>
+                        <p><ruby>基本的<rt>きほんてき</rt></ruby>な<ruby>知識<rt>ちしき</rt></ruby>はしっかり<ruby>身<rt>み</rt></ruby>についています。フィールドワークで<ruby>実際<rt>じっさい</rt></ruby>に<ruby>見<rt>み</rt></ruby>てみましょう！</p>
+                        <p class="english">You have a solid foundation! Let's see it in person during the fieldwork.</p>
+                    `;
+                } else if (percentage >= 50) {
+                    return `
+                        <div style="color: #f59e0b; font-weight: 600; margin-bottom: 1rem;">
+                            💡 <ruby>頑張<rt>がんば</rt></ruby>りました！ | Good effort!
+                        </div>
+                        <p><ruby>復習<rt>ふくしゅう</rt></ruby>をして、フィールドワークでより<ruby>深<rt>ふか</rt></ruby>い<ruby>発見<rt>はっけん</rt></ruby>をしましょう。</p>
+                        <p class="english">Review the materials and make deeper discoveries during the fieldwork.</p>
+                    `;
+                } else {
+                    return `
+                        <div style="color: #ef4444; font-weight: 600; margin-bottom: 1rem;">
+                            🔄 <ruby>復習<rt>ふくしゅう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です | Review needed
+                        </div>
+                        <p><ruby>間違<rt>まちが</rt></ruby>った<ruby>問題<rt>もんだい</rt></ruby>を<ruby>復習<rt>ふくしゅう</rt></ruby>して、<ruby>再挑戦<rt>さいちょうせん</rt></ruby>してみてください。フィールドワークがより<ruby>有意義<rt>ゆういぎ</rt></ruby>になります。</p>
+                        <p class="english">Please review the incorrect answers and try again. This will make the fieldwork more meaningful.</p>
+                    `;
+                }
+            }
+            
+            showReview() {
+                this.showScreen('review');
+                
+                const incorrectAnswers = this.userAnswers.filter(answer => !answer.isCorrect);
+                const reviewMain = document.getElementById('reviewMain');
+                if (!reviewMain) return;
+                
+                if (incorrectAnswers.length === 0) {
+                    reviewMain.innerHTML = `
+                        <div style="text-align: center; padding: 3rem;">
+                            <div style="color: #059669; font-size: 2rem; margin-bottom: 1rem;">✅</div>
+                            <h3><ruby>完璧<rt>かんぺき</rt></ruby>です！ | Perfect!</h3>
+                            <p><ruby>間違<rt>まちが</rt></ruby>った<ruby>問題<rt>もんだい</rt></ruby>はありません。</p>
+                            <p class="english">No incorrect answers to review.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let reviewHtml = `
+                    <div style="margin-bottom: 2rem; text-align: center;">
+                        <h3><ruby>間違<rt>まちが</rt></ruby>った<ruby>問題<rt>もんだい</rt></ruby>の<ruby>復習<rt>ふくしゅう</rt></ruby> | Review Incorrect Answers</h3>
+                        <p>${incorrectAnswers.length}<ruby>問<rt>もん</rt></ruby>の<ruby>復習<rt>ふくしゅう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です</p>
+                    </div>
+                `;
+                
+                incorrectAnswers.forEach((answer) => {
+                    const question = answer.question;
+                    reviewHtml += `
+                        <div class="review-question">
+                            <div class="review-question-number">
+                                <ruby>問題<rt>もんだい</rt></ruby> ${answer.questionIndex + 1}
+                            </div>
+                            
+                            <div class="review-question-text">
+                                <div>${question.question.japanese}</div>
+                                <div class="english" style="margin-top: 0.5rem; font-size: 0.9em; opacity: 0.8;">
+                                    ${question.question.english}
+                                </div>
+                            </div>
+                            
+                            <div class="review-choices">
+                                <div class="review-choice user-answer">
+                                    <strong><ruby>あなたの回答<rt>かいとう</rt></ruby> | Your Answer:</strong><br>
+                                    ${String.fromCharCode(65 + answer.selectedAnswer)}. ${question.choices[answer.selectedAnswer].japanese}<br>
+                                    <span class="english">${question.choices[answer.selectedAnswer].english}</span>
+                                </div>
+                                
+                                <div class="review-choice correct-answer">
+                                    <strong><ruby>正解<rt>せいかい</rt></ruby> | Correct Answer:</strong><br>
+                                    ${String.fromCharCode(65 + answer.correctAnswer)}. ${question.choices[answer.correctAnswer].japanese}<br>
+                                    <span class="english">${question.choices[answer.correctAnswer].english}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="review-explanation">
+                                <strong><ruby>詳<rt>くわ</rt></ruby>しい<ruby>解説<rt>かいせつ</rt></ruby> | Detailed Explanation:</strong><br>
+                                <div style="margin-top: 0.5rem;">${question.explanation.japanese}</div>
+                                <div class="english" style="margin-top: 0.5rem; font-size: 0.95em; opacity: 0.8;">
+                                    ${question.explanation.english}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                reviewMain.innerHTML = reviewHtml;
+                
+                // 戻るボタン
+                const backButton = document.getElementById('backToResultButton');
+                if (backButton) {
+                    backButton.onclick = () => this.showResults();
+                }
+            }
+        }
+
+        // =====================================
+        // アプリ初期化
+        // =====================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing quiz app...');
+            
+            // ローディング画面を隠す
+            setTimeout(function() {
+                const loadingOverlay = document.querySelector('[style*="position: fixed"]');
+                if (loadingOverlay) {
+                    loadingOverlay.remove();
+                }
+            }, 500);
+            
+            // クイズアプリを初期化
+            const app = new QuizApp();
+            
+            // グローバルに公開（デバッグ用）
+            window.quizApp = app;
+            
+            console.log('Quiz application loaded successfully');
+        });
+    </script>
+</body>
+</html>
